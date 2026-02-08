@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Freelancer Contract Generator</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Load jsPDF from CDN for PDF generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+
+<body>
+
+    <div class="app-container">
+
+        <!-- Header -->
+        <header class="main-header">
+            <div class="logo">LegalDocs.io</div>
+            <div class="user-status hidden" id="user-status-bar">
+                <span id="user-email-display"></span>
+                <a href="#" id="logout-link">Logout</a>
+            </div>
+        </header>
+
+        <!-- 1. LOGIN SCREEN -->
+        <section id="screen-login" class="screen">
+            <div class="card fade-in">
+                <h1>Welcome Back</h1>
+                <p class="subtitle">Secure Freelancer Contract Generator</p>
+                <form id="login-form">
+                    <div class="form-group">
+                        <label for="login-email">Email Address</label>
+                        <input type="email" id="login-email" placeholder="you@example.com" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Continue</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- 2. PAYWALL SCREEN -->
+        <section id="screen-paywall" class="screen hidden">
+            <div class="card fade-in">
+                <h1>Premium Access</h1>
+                <p class="subtitle">Enter your access code to unlock unlimited contracts.</p>
+                <form id="paywall-form">
+                    <div class="form-group">
+                        <label for="unlock-code">Unlock Code</label>
+                        <!-- SECURITY FIX: type="password" to hide code from UI -->
+                        <input type="password" id="unlock-code" placeholder="Enter code" required>
+                    </div>
+                    <div id="paywall-error" class="error-msg hidden">Invalid code. Please try again.</div>
+                    <button type="submit" class="btn btn-primary">Unlock App</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- 3. DASHBOARD SCREEN -->
+        <section id="screen-dashboard" class="screen hidden">
+            <div class="dashboard-grid">
+
+                <!-- Input Form -->
+                <div class="form-panel fade-in">
+                    <h2>Contract Details</h2>
+                    <form id="contract-form">
+
+                        <!-- Logo Upload -->
+                        <div class="form-section">
+                            <h3>Branding</h3>
+                            <div class="form-group">
+                                <label for="logo-upload">Upload Freelancer Logo (Optional)</label>
+                                <input type="file" id="logo-upload" accept="image/png, image/jpeg">
+                                <small class="hint">Recommended: PNG or JPG. Will appear at top center of PDF.</small>
+                                <div id="logo-preview-container" class="hidden">
+                                    <img id="logo-preview" alt="Logo Preview">
+                                    <button type="button" id="remove-logo" class="btn-text">Remove Logo</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Parties -->
+                        <div class="form-section">
+                            <h3>Parties Involved</h3>
+                            <div class="row">
+                                <div class="col">
+                                    <label>Freelancer Name</label>
+                                    <input type="text" id="f-name" class="save-state" placeholder="John Doe" required>
+                                </div>
+                                <div class="col">
+                                    <label>Freelancer Email</label>
+                                    <input type="email" id="f-email" class="save-state"
+                                        placeholder="john@freelance.com">
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col">
+                                    <label>Client Name</label>
+                                    <input type="text" id="c-name" class="save-state" placeholder="Acme Corp" required>
+                                </div>
+                                <div class="col">
+                                    <label>Client Email</label>
+                                    <input type="email" id="c-email" class="save-state" placeholder="contact@acme.com">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Terms -->
+                        <div class="form-section">
+                            <h3>Terms & Scope</h3>
+                            <div class="row">
+                                <div class="col">
+                                    <label>Contract Type</label>
+                                    <select id="contract-type" class="save-state">
+                                        <option value="freelance">Freelance Service Agreement</option>
+                                        <option value="nda">Non-Disclosure Agreement (NDA)</option>
+                                    </select>
+                                </div>
+                                <!-- Country Selection -->
+                                <div class="col">
+                                    <label>Governing Law / Country</label>
+                                    <select id="country" class="save-state">
+                                        <option value="India">India</option>
+                                        <option value="USA">USA</option>
+                                        <option value="UK">UK</option>
+                                        <option value="UAE">UAE</option>
+                                        <option value="Other">Other</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col">
+                                    <label>Start Date</label>
+                                    <input type="date" id="start-date" class="save-state">
+                                </div>
+                                <div class="col">
+                                    <label>End Date</label>
+                                    <input type="date" id="end-date" class="save-state">
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Project Description / Scope of Work</label>
+                                <textarea id="project-desc" class="save-state"
+                                    placeholder="Describe the deliverables, milestones, and expectations..."></textarea>
+                            </div>
+
+                            <!-- Payment (Hide for NDA) -->
+                            <div id="payment-section" class="row">
+                                <div class="col">
+                                    <label>Payment Amount</label>
+                                    <input type="number" id="amount" class="save-state" placeholder="1000">
+                                </div>
+                                <div class="col">
+                                    <label>Currency</label>
+                                    <select id="currency" class="save-state">
+                                        <option value="USD">USD ($)</option>
+                                        <option value="INR">INR (₹)</option>
+                                        <option value="GBP">GBP (£)</option>
+                                        <option value="AED">AED (د.إ)</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Digital Signature (Optional) -->
+                        <div class="form-section">
+                            <h3>Digital Signature</h3>
+
+                            <div class="checkbox-group">
+                                <input type="checkbox" id="include-signature">
+                                <label for="include-signature" class="checkbox-label">Add Digital Signature
+                                    (Optional)</label>
+                            </div>
+                            <small class="hint" style="margin-top:2px; margin-bottom: 1rem;">You can skip this and sign
+                                manually after download.</small>
+
+                            <div id="signature-wrapper" class="hidden">
+                                <p class="hint">Client Sign Here:</p>
+                                <div class="signature-pad-container">
+                                    <canvas id="signature-pad" width="400" height="150"></canvas>
+                                </div>
+                                <button type="button" id="clear-signature" class="btn-text">Clear Signature</button>
+                            </div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="button" id="btn-generate" class="btn btn-primary full-width">Generate
+                                Preview</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Preview Panel -->
+                <div class="preview-panel fade-in">
+                    <div class="preview-header">
+                        <h2>Document Preview</h2>
+                        <div class="download-buttons">
+                            <button id="btn-dl-txt" class="btn btn-outline small" disabled>TXT</button>
+                            <button id="btn-dl-pdf" class="btn btn-outline small" disabled>PDF</button>
+                        </div>
+                    </div>
+                    <div id="contract-preview" class="paper-sheet">
+                        <p class="placeholder-text">Fill out the form and click "Generate Preview" to see your contract
+                            here.</p>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
